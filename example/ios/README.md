@@ -9,10 +9,7 @@ Demo license bundle id: **`com.faceplugin.facerecognition.app`**
 
    ```text
    Face-Recognition-LivenessDetection-Flutter/ios/Frameworks/
-   ├── facerecognitionsdk.framework
-   ├── FacePluginSDK.xcframework
-   ├── FacePlugin.xcframework
-   └── FaceDetect.xcframework
+   └── facerecognitionsdk.xcframework
    ```
 
 2. From the **plugin root**: `dart run tool/bootstrap.dart` (should print `ok:` for each framework)

@@ -25,25 +25,10 @@ let package = Package(
       name: "facerecognitionsdk",
       path: "../Frameworks/facerecognitionsdk.xcframework"
     ),
-    .binaryTarget(
-      name: "FacePluginSDK",
-      path: "../Frameworks/FacePluginSDK.xcframework"
-    ),
-    .binaryTarget(
-      name: "FacePlugin",
-      path: "../Frameworks/FacePlugin.xcframework"
-    ),
-    .binaryTarget(
-      name: "FaceDetect",
-      path: "../Frameworks/FaceDetect.xcframework"
-    ),
     .target(
       name: "face_recognition_sdk",
       dependencies: [
         "facerecognitionsdk",
-        "FacePluginSDK",
-        "FacePlugin",
-        "FaceDetect",
         .product(name: "FlutterFramework", package: "FlutterFramework")
       ],
       path: "Sources/face_recognition_sdk",

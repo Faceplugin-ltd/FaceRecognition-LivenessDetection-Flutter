@@ -51,33 +51,26 @@ void main() async {
   if (Platform.isWindows) {
     print(
       'Skipped on Windows (iOS builds require macOS + Xcode). '
-      'On a Mac: place these under ios/Frameworks/ then run this script again '
-      '(or pod install):\n'
-      '  facerecognitionsdk.framework\n'
-      '  FacePluginSDK.xcframework\n'
-      '  FacePlugin.xcframework\n'
-      '  FaceDetect.xcframework',
+      'On a Mac: place facerecognitionsdk.xcframework under ios/Frameworks/ '
+      'then run this script again (or pod install).',
     );
   } else {
-    var allPresent = true;
+    var present = false;
     for (final name in [
-      'facerecognitionsdk.framework',
-      'FacePluginSDK.xcframework',
-      'FacePlugin.xcframework',
-      'FaceDetect.xcframework',
+      'facerecognitionsdk.xcframework',
     ]) {
       final fw = Directory(p(root, 'ios', 'Frameworks', name));
       if (fw.existsSync()) {
         ok(fw.path);
-      } else {
-        allPresent = false;
-        missing(
-          fw.path,
-          'Unzip runtime.zip from FaceRecognition-LivenessDetection-iOS Releases into ios/Frameworks/.',
-        );
+        present = true;
       }
     }
-    if (allPresent) {
+    if (!present) {
+      missing(
+        p(root, 'ios', 'Frameworks', 'facerecognitionsdk.xcframework'),
+        'Unzip runtime.zip from FaceRecognition-LivenessDetection-iOS Releases into ios/Frameworks/.',
+      );
+    } else {
       final code = await ensureXcframeworks(root);
       if (code != 0) exitCode = code;
     }

@@ -28,10 +28,7 @@ LIVENESS_LIBS_URL = f"{GH}/{LIV_ANDROID}/releases/download/latest/liveness-libs.
 LIVENESS_LIBS_PAGE = f"{GH}/{LIV_ANDROID}/releases/latest"
 
 ENGINE_IOS = (
-    "facerecognitionsdk.framework",
-    "FacePluginSDK.xcframework",
-    "FacePlugin.xcframework",
-    "FaceDetect.xcframework",
+    "facerecognitionsdk.xcframework",
 )
 BRIDGE_IOS = ("FaceLivenessBridge.xcframework", "FaceLivenessKit.xcframework")
 LIVENESS_AARS = ("face-liveness-kit.aar", "face-liveness-active.aar")
@@ -39,9 +36,6 @@ LIVENESS_AARS = ("face-liveness-kit.aar", "face-liveness-active.aar")
 SLICES = (
     ("FaceLivenessBridge.xcframework", "FaceLivenessBridge.framework"),
     ("FaceLivenessKit.xcframework", "FaceLivenessKit.framework"),
-    ("FacePluginSDK.xcframework", "FacePluginSDK.framework"),
-    ("FacePlugin.xcframework", "FacePPlugin.framework"),
-    ("FaceDetect.xcframework", "FaceDetect.framework"),
 )
 
 
@@ -130,9 +124,6 @@ def _slice(dest: Path) -> None:
             _put(src, out)
         else:
             _repair_stubs(out)
-    flat = dest / "facerecognitionsdk.framework"
-    if flat.is_dir():
-        _repair_stubs(flat)
 
 
 def _extract_zip(zpath: Path, out: Path) -> None:
@@ -199,9 +190,10 @@ def ensure_ios_engine(root: Path, dest: Path, *, with_bridge: bool = False) -> N
             apps / "Face-Recognition-LivenessDetection-iOS",
             apps / "Face-LivenessDetection-iOS",
         ):
-            if all(_ok(sibling / n) for n in ENGINE_IOS):
+            engine_names = ("facerecognitionsdk.xcframework",)
+            if any(_ok(sibling / n) for n in engine_names):
                 dest.mkdir(parents=True, exist_ok=True)
-                for n in ENGINE_IOS:
+                for n in engine_names:
                     _copy_missing(sibling / n, dest / n)
                 break
         if with_bridge:
@@ -211,6 +203,7 @@ def ensure_ios_engine(root: Path, dest: Path, *, with_bridge: bool = False) -> N
                     if _copy_missing(cand, dest / n):
                         break
 
+    _slice(dest)
     if not all(_ok(dest / n) for n in need):
         with tempfile.TemporaryDirectory(prefix="fp-ios-") as tmp:
             tmp_path = Path(tmp)
@@ -219,11 +212,14 @@ def ensure_ios_engine(root: Path, dest: Path, *, with_bridge: bool = False) -> N
                 _download(RUNTIME_ZIP_URL, zpath, RUNTIME_PAGE)
                 extracted = tmp_path / "runtime"
                 _extract_zip(zpath, extracted)
-                for n in ENGINE_IOS:
+                staged_engine = False
+                for n in ("facerecognitionsdk.xcframework",):
                     src = extracted / n
-                    if not _ok(src):
-                        _die(f"runtime.zip missing a usable {n}\nGet it from {RUNTIME_PAGE}")
-                    _put(src, dest / n)
+                    if _ok(src):
+                        _put(src, dest / n)
+                        staged_engine = True
+                if not staged_engine:
+                    _die(f"runtime.zip missing facerecognitionsdk\nGet it from {RUNTIME_PAGE}")
             if with_bridge and not all(_ok(dest / n) for n in BRIDGE_IOS):
                 zpath = tmp_path / "bridge.zip"
                 _download(BRIDGE_ZIP_URL, zpath, BRIDGE_PAGE)
@@ -239,6 +235,7 @@ def ensure_ios_engine(root: Path, dest: Path, *, with_bridge: bool = False) -> N
                         )
                     _put(src, dest / n)
 
+    _slice(dest)
     missing = [n for n in need if not _ok(dest / n)]
     if missing:
         msg = f"missing iOS runtimes: {', '.join(missing)}\nEngine: {RUNTIME_PAGE}"

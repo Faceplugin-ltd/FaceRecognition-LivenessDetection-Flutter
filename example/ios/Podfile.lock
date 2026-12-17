@@ -47,7 +47,7 @@ EXTERNAL SOURCES:
 
 SPEC CHECKSUMS:
   camera_avfoundation: 968a9a5323c79a99c166ad9d7866bfd2047b5a9b
-  face_recognition_sdk: 5ef3b8e34b2169b93e652c85fc95c53dcafb6b1f
+  face_recognition_sdk: cefbd2d913485e311b3845fc3e1251f12bac8ff0
   Flutter: 71a624a5bc0c04062bf19101d501e466baf2fb47
   image_picker_ios: e0ece4aa2a75771a7de3fa735d26d90817041326
   permission_handler_apple: 92d754bbaa7361d436db2d6c3c1c2a0fdcec462e
